@@ -1,0 +1,533 @@
+<!--
+  Panel de control para vMix
+  (c) Krusty Web App - Madrid 2026. Todos los derechos reservados.
+  Entregado para uso en produccion audiovisual. Prohibida su copia,
+  reventa o redistribucion sin autorizacion. No modificar este archivo.
+-->
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel vMix</title><style>:root{--bg:#111418;--p:#1c2128;--b:#2d333b;--t:#e6edf3;--m:#8b949e;--g:#238636;--r:#da3633;--bl:#1f6feb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif;padding:10px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}
+h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--m);margin:0 0 8px}
+section{background:var(--p);border:1px solid var(--b);border-radius:10px;padding:12px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+button,input,select{font:inherit;color:var(--t);background:#262c35;border:1px solid var(--b);border-radius:8px;padding:12px 8px}
+button{cursor:pointer;min-height:48px;touch-action:manipulation}
+button:active{filter:brightness(1.4)}
+input[type=text],input[type=number],select{background:#0d1117}
+.cam{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cam.pre{background:var(--g);border-color:var(--g)}
+.cam.act{background:var(--r);border-color:var(--r)}
+.cut{background:var(--r);border-color:var(--r);font-weight:700;flex:1}
+.go{background:var(--bl);border-color:var(--bl);font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:#555;display:inline-block;margin-right:6px}
+.dot.ok{background:#3fb950}
+.strip{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.strip .n{width:90px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip input[type=range]{flex:1;height:34px}
+.strip button{min-height:40px;padding:6px 10px}
+#top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+#top input{width:150px;padding:8px}
+.small{font-size:12px;color:var(--m)}
+textarea{width:100%;min-height:130px;font:13px ui-monospace,monospace;background:#0d1117;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:8px}
+.seq{flex:1;min-width:130px;font-weight:600;background:#6e40c9;border-color:#6e40c9}
+.seq.run{background:#d29922;border-color:#d29922}
+footer{text-align:center;color:var(--m);font-size:12px;letter-spacing:.08em;padding:14px 0 6px}
+.tab{min-height:40px;padding:6px 14px}
+.tab.on{background:var(--bl);border-color:var(--bl);font-weight:600}
+#bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:#161b22;border:1px solid var(--b);border-radius:10px;padding:10px;margin-bottom:10px}
+.lamp,.chip{border-radius:6px;background:#2d333b;color:#8b949e;font-weight:800;letter-spacing:.08em}
+.lamp{padding:6px 12px}
+.chip{padding:5px 9px;font-size:13px}
+.lamp.on,.chip.on{background:var(--r);color:#fff}
+.lamp.on{box-shadow:0 0 14px var(--r);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.nm{max-width:36vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vu{position:relative;height:6px;margin-top:4px;background:linear-gradient(90deg,#3fb950 0 70%,#d29922 70% 90%,#da3633 90%);border-radius:3px;overflow:hidden}
+.vu i{position:absolute;right:0;top:0;bottom:0;width:100%;background:#0d1117}
+.sl{flex:1;min-width:0}.sl input{width:100%}
+.vu b{position:absolute;top:0;bottom:0;width:2px;margin-left:-2px;background:#fff;display:none}
+.cam.ovl{box-shadow:inset 0 0 0 3px #a371f7}
+.buses{display:none;flex-wrap:wrap;gap:4px;margin:-2px 0 8px 98px}
+#aud.showbus .buses{display:flex}
+.bc{min-height:30px;padding:2px 10px;font-size:12px}
+.bc.on{background:var(--bl);border-color:var(--bl)}
+button.so.on{background:#d29922;border-color:#d29922;color:#000}
+.alert{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--r);color:#fff;font-weight:700;border-radius:6px;padding:6px 10px;margin-bottom:6px;animation:pulse 1s infinite}
+.alert button{min-height:32px;padding:2px 12px}
+.rd{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--b);border-radius:8px;margin-bottom:6px;cursor:pointer}
+.rd .nm2{flex:1;font-weight:600}
+.rd .tg{font-size:12px;color:var(--m)}
+.rd.done{opacity:.45}
+.rd.nxt{border-color:var(--bl);box-shadow:inset 0 0 0 1px var(--bl)}
+.rd.cur{background:var(--r);border-color:var(--r)}
+.rd.cur .tg{color:#fff}
+.over{color:#ffd33d;font-weight:800}
+button.arm{background:#d29922;border-color:#d29922;color:#000;font-weight:700}
+button.live{background:var(--r);border-color:var(--r);font-weight:700}
+.big{font-size:28px;font-weight:700}
+.cd{font-size:56px;font-weight:800;text-align:center;margin:6px 0}
+.warn{color:var(--r);animation:pulse .6s infinite}
+#lock{display:none;position:fixed;left:0;right:0;bottom:0;top:var(--barh,0px);background:rgba(10,12,16,.94);z-index:40;align-items:center;justify-content:center;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#lock.on{display:flex}
+#pinModal{display:none;position:fixed;inset:0;background:rgba(10,12,16,.85);z-index:60;align-items:center;justify-content:center;padding:16px}
+#pinModal.on{display:flex}
+.pinCard{background:var(--p);border:1px solid var(--b);border-radius:12px;padding:18px;width:100%;max-width:280px}
+.pinCard input{width:100%;font-size:18px;text-align:center}
+#tallyView{display:none;position:fixed;inset:0;z-index:999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:#111418;transition:background-color .15s}
+body.tally #tallyView{display:flex}
+body.tally>*:not(#tallyView){display:none!important}
+body.tally{overflow:hidden}
+#tallyView .ty-cam{font-size:8vw;font-weight:700;color:#8b949e;margin-bottom:4vw;max-width:90vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tallyView .ty-big{font-size:16vw;font-weight:800;letter-spacing:.04em;color:#5b6470}
+#tallyView .ty-dot{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:18px;width:14px;height:14px;border-radius:50%;background:#555}
+#tallyView .ty-dot.ok{background:#3fb950}
+#tallyView .ty-exit{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);background:none;border:none;color:#5b6470;font-size:12px;text-decoration:underline;min-height:auto;padding:6px}
+#tallyView .ty-msg{display:none;position:absolute;left:5vw;right:5vw;bottom:calc(env(safe-area-inset-bottom,0px) + 50px);background:rgba(0,0,0,.78);color:#fff;font-size:6vw;font-weight:700;padding:14px;border-radius:10px;max-height:40vh;overflow:hidden}
+#grid{display:block}
+@media (min-width:720px){
+body{max-width:1400px;margin-left:auto;margin-right:auto}
+#grid{column-count:2;column-gap:10px;column-fill:balance}
+#grid section{break-inside:avoid}
+}
+@media (min-width:1150px){
+#grid{column-count:3}
+}</style></head><body>
+<div id="bar">
+<div id="alertBox"></div>
+<div class="row" style="justify-content:space-between">
+<div class="row" style="gap:6px">
+<span class="lamp" id="lOn">ON AIR</span>
+<span class="chip" id="lRec">● REC</span>
+<span class="chip" id="lStm">● LIVE</span>
+<span class="chip" id="lExt">● EXT</span>
+<span class="chip" id="lGfx">GFX</span>
+</div>
+<div class="row" style="gap:10px">
+<b class="mono" id="clock" style="font-size:20px">--:--:--</b>
+<button class="tab" onclick="lock(true)" title="Bloquear">🔒</button>
+</div>
+</div>
+<div class="row" style="margin-top:6px;gap:10px">
+<span class="small">PGM</span><b class="nm" id="nowPgm">-</b>
+<span class="small">PVW</span><b class="nm" id="nowPvw">-</b>
+<span class="small" id="barRd"></span>
+<span class="mono small" id="barTimes" style="margin-left:auto"></span>
+</div>
+<div class="small" style="margin-top:6px">MASTER</div>
+<div class="vu"><i id="vM1"></i></div>
+<div class="vu"><i id="vM2"></i></div>
+</div>
+<div id="lock">
+<div>
+<div style="font-size:22px;font-weight:700">🔒 PANEL BLOQUEADO</div>
+<div class="mono" id="lockClock" style="font-size:44px;margin:12px 0">--:--:--</div>
+<button id="unlockBtn" class="go" style="font-size:18px;padding:18px 28px">Mantené para desbloquear</button>
+</div>
+</div>
+<div id="tallyView">
+<div class="ty-dot" id="tyDot"></div>
+<div class="ty-cam" id="tyCam">Cámara</div>
+<div class="ty-big" id="tyState">EN ESPERA</div>
+<div class="ty-msg" id="tyMsgBox"></div>
+<button class="ty-exit" onclick="tallyExit()">Salir del modo tally</button>
+</div>
+<div id="pinModal">
+<div class="pinCard">
+<div style="font-weight:700;margin-bottom:8px">🔒 Clave de edición</div>
+<div class="small" id="pinMsg" style="margin-bottom:8px"></div>
+<input type="password" id="pinIn" inputmode="numeric" placeholder="Clave" onkeydown="if(event.key==='Enter')pinOk()">
+<div class="row" style="margin-top:10px">
+<button class="go" style="flex:1" onclick="pinOk()">Entrar</button>
+<button style="flex:1" onclick="pinCancel()">Cancelar</button>
+</div>
+</div>
+</div>
+<div id="top">
+<div><span class="dot" id="dot"></span><span id="st" class="small">Sin conexión</span></div>
+<div class="row">
+<input type="text" id="host" placeholder="IP:8088">
+<button onclick="setHost()">OK</button>
+<button class="tab" onclick="const e=$('#authBox');e.style.display=e.style.display==='flex'?'none':'flex'" title="Usuario y clave (para acceso remoto)">🔑</button>
+</div>
+<div class="row" id="authBox" style="display:none;width:100%;margin-top:6px">
+<input type="text" id="vmUser" placeholder="Usuario (vMix)" style="flex:1;min-width:90px">
+<input type="password" id="vmPass" placeholder="Clave (vMix)" style="flex:1;min-width:90px">
+<button onclick="setHost()">Guardar</button>
+</div>
+</div>
+<div id="grid">
+<section>
+<h2>Fuentes</h2>
+<div class="row" id="tabs" style="margin-bottom:8px"></div>
+<div class="grid" id="cams"></div>
+<div class="row" style="margin-top:10px">
+<label class="small"><input type="checkbox" id="direct"> Directo (un toque = al aire)</label>
+<button onclick="admin(cfgToggle)" style="margin-left:auto">⚙ Configurar</button>
+</div>
+<div id="cfg" style="display:none;margin-top:10px;border-top:1px solid var(--b);padding-top:10px">
+<div class="row">
+<input type="text" id="pgName" placeholder="Nombre de la página" style="flex:1;min-width:140px" oninput="pgRename(this.value)">
+<button onclick="pgAdd()">+ Página</button>
+<button onclick="pgDel()">Borrar página</button>
+</div>
+<div id="slots" style="margin-top:8px"></div>
+<div class="row">
+<button onclick="slotAdd()">+ Fuente</button>
+<button onclick="slotsFromVmix()">Traer todos los inputs de vMix</button>
+</div>
+<div class="small" style="margin-top:6px">Número = input en vMix (cámara, video, título, NDI, lo que sea). Etiqueta vacía = usa el nombre que tiene en vMix.</div>
+</div>
+</section>
+<section>
+<h2>Transiciones</h2>
+<div class="row">
+<button class="cut" onclick="vm('Cut')">CUT</button>
+<button class="go" onclick="vm('Fade')">FADE</button>
+<button class="go" onclick="vm('Merge')">MERGE</button>
+<button class="go" onclick="vm('Stinger1')">STINGER</button>
+<button onclick="vm('FadeToBlack')">NEGRO</button>
+</div>
+</section>
+<section>
+<h2>Salida</h2>
+<div class="row">
+<button id="bRec" style="flex:1" onclick="guard(this,()=>vm(S.rec?'StopRecording':'StartRecording'))">● Grabar</button>
+<button id="bStm" style="flex:1" onclick="guard(this,()=>vm(S.stm?'StopStreaming':'StartStreaming'))">▶ Iniciar STREAM</button>
+<button id="bExt" style="flex:1" onclick="guard(this,()=>vm(S.ext?'StopExternal':'StartExternal'))">▶ Iniciar EXT</button>
+</div>
+<div class="small" style="margin-top:6px">Dos toques para confirmar (el segundo dentro de 3 segundos).</div>
+</section>
+<section>
+<h2>Tiempos</h2>
+<div class="row" style="justify-content:space-between">
+<div>
+<div class="small">Programa</div>
+<div class="mono big" id="pgmT">--:--</div>
+</div>
+<div class="row">
+<button onclick="pgmStart()">▶ Iniciar programa</button>
+<button onclick="pgmReset()">↺</button>
+</div>
+</div>
+<div class="small" style="margin-top:10px">Cuenta regresiva</div>
+<div class="mono cd" id="cd">05:00</div>
+<div class="row">
+<input type="text" id="cdIn" value="5:00" style="width:90px" onchange="cdSet(this.value)">
+<button class="go" id="cdBtn" onclick="cdToggle()">▶</button>
+<button onclick="cdReset()">↺</button>
+<button onclick="cdSet('1:00')">1:00</button>
+<button onclick="cdSet('5:00')">5:00</button>
+<button onclick="cdSet('10:00')">10:00</button>
+</div>
+</section>
+<section>
+<h2>Escaleta</h2>
+<div id="rdList"></div>
+<div class="row" style="margin-top:8px">
+<button class="cut" id="rdNext" onclick="rdGo()" style="flex:2">SIGUIENTE</button>
+<button onclick="rdRepeat()">Repetir bloque</button>
+<button onclick="guard(this,rdReset)">Reiniciar</button>
+</div>
+<div class="small" id="rdTot" style="margin-top:6px"></div>
+<div class="row" style="margin-top:8px">
+<button onclick="admin(rdEditToggle)">Editar escaleta</button>
+</div>
+<div id="rdEd" style="display:none;margin-top:8px">
+<textarea id="rdTxt" onchange="RD.txt=this.value;rdSave();rdRender()"></textarea>
+<div class="small" style="margin-top:6px">Un bloque por línea: Nombre | duración | secuencia (opcional). Ejemplo: Apertura | 0:30 | Entrada con título. Tocar un bloque lo deja como "siguiente"; SIGUIENTE lo ejecuta (lanza la secuencia y arranca la cuenta regresiva).</div>
+</div>
+</section>
+<section>
+<h2>Multipantalla</h2>
+<div class="row" id="lgTabs" style="margin-bottom:8px"></div>
+<div class="row" style="margin-bottom:8px">
+<input type="text" id="lgName" placeholder="Nombre" style="flex:1;min-width:120px" oninput="lgSet('name',this.value)">
+<span class="small">Input multicapa</span>
+<input type="number" id="lgTarget" min="1" style="width:70px" oninput="lgSet('target',parseInt(this.value)||0)">
+<span class="small">Ventanas</span>
+<select id="lgN" onchange="lgSetN(+this.value)">
+<option>2</option><option>3</option><option>4</option><option>5</option>
+<option>6</option><option>7</option><option>8</option>
+</select>
+</div>
+<div class="grid" id="lgGrid"></div>
+<div class="row" style="margin-top:10px">
+<button class="go" onclick="lgApply()">APLICAR</button>
+<button onclick="lgGo('PreviewInput')">▶ Preview</button>
+<button class="cut" onclick="lgGo('CutDirect')">▶ AL AIRE</button>
+</div>
+<div class="row" style="margin-top:8px">
+<button onclick="admin(lgAdd)">+ Configuración</button>
+<button onclick="admin(lgDel)">Borrar</button>
+</div>
+<div class="small" id="lgMsg" style="margin-top:6px;color:#d29922"></div>
+<div class="small" style="margin-top:6px">Cada configuración usa un input de vMix con capas (Virtual Set o input con Layers) que ya tenga las ventanas acomodadas. Ventana 1 = capa 1, y así. El panel asigna qué fuente va en cada capa.</div>
+</section>
+<section>
+<h2>Repeticiones</h2>
+<div class="row">
+<button class="cut" onclick="vm('ReplayStartRecording')">● REC</button>
+<button onclick="vm('ReplayStopRecording')">■ Stop REC</button>
+<span class="small" style="margin-left:auto">Banco activo</span>
+<select id="rBanco" onchange="vm('ReplaySelectEvents'+this.value);evRefresh()">
+<option>1</option><option>2</option><option>3</option><option>4</option>
+<option>5</option><option>6</option><option>7</option><option>8</option>
+</select>
+</div>
+<div class="row" id="rBancoCounts" style="margin-top:6px"></div>
+<div class="row" style="margin-top:8px">
+<span class="small">Marcar últimos</span>
+<input type="number" id="rSec" value="10" min="1" style="width:70px">
+<span class="small">seg</span>
+<button class="go" onclick="vm('ReplayMarkInOut',{Value:$('#rSec').value})">MARCAR</button>
+<button onclick="vm('ReplayMarkIn')">IN</button>
+<button onclick="vm('ReplayMarkOut')">OUT</button>
+<button onclick="vm('ReplayMarkCancel')">Cancelar</button>
+</div>
+<div class="small" style="margin:10px 0 6px">Este clip (el último marcado)</div>
+<div class="row">
+<input type="text" id="rName" placeholder="Nombre del clip (ej: Gol 1-0)" style="flex:1;min-width:140px">
+<button onclick="vm('ReplaySetLastEventText',{Value:$('#rName').value})">Guardar nombre</button>
+</div>
+<div id="rCamsClip" class="row" style="margin-top:8px;flex-wrap:wrap"></div>
+<div class="row" style="margin-top:8px">
+<span class="small">Inicio</span>
+<button onclick="vm('ReplayMoveSelectedInPoint',{Value:-1})">-1 cuadro</button>
+<button onclick="vm('ReplayMoveSelectedInPoint',{Value:1})">+1 cuadro</button>
+<span class="small" style="margin-left:8px">Final</span>
+<button onclick="vm('ReplayMoveSelectedOutPoint',{Value:-1})">-1 cuadro</button>
+<button onclick="vm('ReplayMoveSelectedOutPoint',{Value:1})">+1 cuadro</button>
+</div>
+<div class="row" style="margin-top:8px">
+<span class="small">Velocidad</span>
+<button onclick="vm('ReplayChangeSpeed',{Channel:'Current',Value:-0.1})">Más lento</button>
+<button onclick="vm('ReplayChangeSpeed',{Channel:'Current',Value:0.1})">Más rápido</button>
+</div>
+<div class="row" style="margin-top:8px">
+<button class="go" onclick="vm('ReplayExportLastEvent')">⭳ Exportar este clip (archivo)</button>
+<button onclick="vm('ReplayDuplicateLastEvent')">⧉ Duplicar</button>
+<button onclick="guard(this,()=>vm('ReplayDeleteLastEvent'))">🗑 Borrar este clip</button>
+</div>
+<div class="small" style="margin-top:6px">Las cámaras tildadas son las habilitadas para este clip (podés cambiar de ángulo entre ellas al reproducirlo). Tocar una la tilda o destilda. Inicio/Final corren el marcado cuadro a cuadro sin tener que volver a marcar; Velocidad lo hace más lento o más rápido. Estos cuatro ajustes actúan sobre el clip que esté seleccionado en vMix, que normalmente es el último marcado. Exportar guarda un archivo de video en la carpeta de exportación de Replay de vMix.</div>
+<div class="small" style="margin:14px 0 6px">Ángulo en vivo de la repe</div>
+<div class="grid" id="repCams" style="grid-template-columns:repeat(auto-fill,minmax(56px,1fr))"></div>
+<div class="row" style="margin-top:10px">
+<button class="seq" onclick="vm('ReplayPlayLastEventToOutput')">▶ REPE AL AIRE</button>
+<button class="go" onclick="vm('ReplayPlayLastEvent')">▶ Reproducir</button>
+<button onclick="vm('ReplayPlayPause')">⏯</button>
+<button onclick="vm('ReplayStopEvents')">■</button>
+</div>
+<div class="row" style="margin-top:8px">
+<button onclick="vm('ReplaySetSpeed',{Value:0.25})">25%</button>
+<button onclick="vm('ReplaySetSpeed',{Value:0.5})">50%</button>
+<button onclick="vm('ReplaySetSpeed',{Value:1})">100%</button>
+<button onclick="vm('ReplayJumpToNow')">Ir a vivo</button>
+</div>
+<div class="small" style="margin:14px 0 6px">Clips marcados (banco activo)</div>
+<div id="evList"></div>
+<div class="small" id="evMsg" style="margin-top:4px;color:var(--m)"></div>
+<div class="small" style="margin-top:6px">Tocar un clip lo manda directo al aire. La lista se arma con lo que informa vMix cada pocos segundos.</div>
+<div class="small" style="margin:14px 0 6px">Resumen multicámara</div>
+<div class="row">
+<span class="small">Banco del resumen</span>
+<select id="rResBanco"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+<button class="go" onclick="vm('ReplayCopyLastEvent',{Value:(+$('#rResBanco').value)-1})">➕ Agregar este clip al resumen</button>
+</div>
+<div class="row" style="margin-top:8px">
+<button class="seq" onclick="playResumen()">▶ Reproducir resumen</button>
+</div>
+<div class="small" style="margin-top:6px">Armá el resumen marcando cada momento con la cámara que corresponda (arriba) y tocando "Agregar este clip al resumen". "Reproducir resumen" pasa esos clips uno atrás del otro, como un solo clip armado con varias cámaras. Si querés guardarlo como un único archivo, grabá o mandalo al aire con el stream mientras se reproduce.</div>
+</section>
+<section>
+<h2>Gráficos al aire (DSK / overlays)</h2>
+<div class="row" id="ovBox"></div>
+<div class="row" style="margin-top:8px">
+<button id="ovAll" onclick="guard(this,()=>vm('OverlayInputAllOff'))">■ Sacar todos</button>
+</div>
+<div class="small" style="margin-top:6px">Rojo = al aire. Tocá un DSK al aire para sacarlo; si está libre, mete el último input que tuvo (o el input de la sección Gráficos). Las fuentes que están en un overlay se marcan en violeta.</div>
+</section>
+<section>
+<h2>Gráficos / títulos</h2>
+<div class="row">
+<input type="number" id="gIn" value="9" min="1" style="width:80px" title="N° de input del título">
+<input type="text" id="gField" value="Headline.Text" style="width:150px" title="Nombre del campo (nombre)">
+<input type="text" id="gText" placeholder="Nombre" style="flex:1;min-width:140px">
+</div>
+<div class="row" style="margin-top:6px">
+<input type="text" id="gField2" placeholder="Campo 2 (opcional, ej: Headline.Text.2)" style="width:150px">
+<input type="text" id="gText2" placeholder="Cargo (opcional)" style="flex:1;min-width:140px">
+</div>
+<div class="row" style="margin-top:8px">
+<select id="gOv"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+<button onclick="setTxt()">Poner texto</button>
+<button class="go" onclick="ov('In')">IN</button>
+<button onclick="ov('Out')">OUT</button>
+<button onclick="setTxt();setTimeout(()=>ov('In'),200)">Texto + IN</button>
+</div>
+<div class="small" style="margin-top:6px">Input = número del título en vMix · Campo = nombre del campo de texto. El campo 2 es para un segundo dato (por ejemplo el cargo); dejarlo vacío si el título no lo usa.</div>
+<div class="small" style="margin:12px 0 6px">Biblioteca de títulos guardados</div>
+<div class="row" id="titleLib" style="flex-wrap:wrap"></div>
+<div class="row" style="margin-top:8px">
+<button class="go" onclick="titleSave()">+ Guardar actual</button>
+</div>
+<div class="small" style="margin-top:6px">Tocar un título guardado completa los campos de arriba y lo sube al aire (Texto + IN), en un solo toque.</div>
+</section>
+<section>
+<h2>Secuencias</h2>
+<div class="row" id="seqs"></div>
+<div class="row" style="margin-top:8px">
+<button onclick="ab=true">■ Parar</button>
+<button onclick="seqNew()">+ Nueva</button>
+<button onclick="admin(seqEditToggle)">Editar</button>
+</div>
+<div id="seqEd" style="display:none;margin-top:8px">
+<select id="seqSel" onchange="seqLoad()" style="width:100%"></select>
+<input type="text" id="seqName" placeholder="Nombre" style="width:100%;margin:8px 0">
+<textarea id="seqTxt"></textarea>
+<div class="row" style="margin-top:8px">
+<button class="go" onclick="seqSave()">Guardar</button>
+<button onclick="seqDel()">Borrar</button>
+</div>
+<div class="small" style="margin-top:6px">Un paso por línea:<br>
+cam 2 (directo al aire) · preview 3 · cut · fade · merge · negro · esperar 5<br>
+texto Hola (usa input y campo de Gráficos) · titulo in · titulo out<br>
+marcar 10 (repe de los últimos 10 seg) · angulo 2 · repe (repe al aire)<br>
+multi 2 (aplica la configuración de multipantalla n° 2 y la manda al aire)<br>
+mezcla Nombre (aplica un preset de mezcla de audio)<br>
+nombre Texto (nombra el último clip marcado) · resumen (reproduce el banco de resumen)<br>
+nota Texto (lo anota en la bitácora de emisión, sin tocar vMix)<br>
+play N · pausa N · reiniciar N (controla un video o audio) · mensaje 3 Texto (al tally de la cámara 3)<br>
+vmix NombreFuncion Param=valor (cualquier función de vMix)</div>
+</div>
+</section>
+<section>
+<h2>Scripts de vMix</h2>
+<div class="row" id="scrBtns"></div>
+<input type="text" id="scrIn" placeholder="Nombres de tus scripts, separados por coma" style="width:100%;margin-top:8px" onchange="xSave()">
+</section>
+<section>
+<h2>PTZ</h2>
+<div class="row">
+<span class="small">Cámara</span>
+<input type="number" id="ptzCam" value="1" min="1" style="width:70px" onchange="xSave()">
+<span class="small">Velocidad</span>
+<input type="range" id="ptzSp" min="0.1" max="1" step="0.1" value="0.5" style="flex:1;min-width:100px" onchange="xSave()">
+</div>
+<div id="pad" style="display:grid;grid-template-columns:repeat(3,64px);gap:6px;margin:10px 0"></div>
+<div class="row" id="ptzZ"></div>
+<div class="row" style="margin-top:10px" id="ptzBtns"></div>
+<div class="row" style="margin-top:8px">
+<input type="text" id="ptzIn" placeholder="Inputs de posiciones PTZ (ej: 21,22,23)" style="flex:1;min-width:180px" onchange="xSave()">
+<button onclick="vm('PTZCreateVirtualInput',{Input:$('#ptzCam').value})">+ Guardar posición</button>
+</div>
+<div class="small" style="margin-top:6px">Mantené apretada una flecha para mover. "Guardar posición" crea un input virtual PTZ en vMix; poné su número en la lista para tener el botón.</div>
+</section>
+<section>
+<h2>Medios</h2>
+<div id="mediaList"></div>
+<div class="small" id="mediaMsg" style="margin-top:6px"></div>
+<div class="small" style="margin-top:6px">Lista sola los videos y audios cargados en vMix, con play/pausa, reiniciar y el tiempo que falta.</div>
+</section>
+<section>
+<h2>Audio</h2>
+<div class="strip">
+<div class="n"><b>MASTER</b></div>
+<input id="mVol" type="range" min="0" max="100" value="100" oninput="vmT('SetMasterVolume',{Value:this.value})">
+<button id="mMute" onclick="vm('BusXAudio',{Value:'M'})">MUTE</button>
+</div>
+<div class="row" style="margin:8px 0">
+<label class="small"><input type="checkbox" id="showBus" onchange="$('#aud').classList.toggle('showbus',this.checked)"> Mostrar buses por input</label>
+<button onclick="vm('SoloAllOff')">Quitar solos</button>
+</div>
+<div id="aud"></div>
+<div class="small" style="margin:12px 0 6px">Buses</div>
+<div id="busBox"></div>
+<div class="small" style="margin:12px 0 6px">Presets de mezcla</div>
+<div class="row" id="mixBtns"></div>
+<div class="row" style="margin-top:8px">
+<input type="text" id="mixName" placeholder="Nombre (ej: invitado hablando)" style="flex:1;min-width:160px">
+<button class="go" onclick="mixSave()">Guardar mezcla actual</button>
+</div>
+<div class="small" style="margin-top:6px">Un preset guarda volumen, mute y buses de todos los inputs, más el volumen del master. Al aplicarlo solo se mandan los cambios.</div>
+</section>
+<section>
+<h2>Alertas</h2>
+<div class="row">
+<label class="small"><input type="checkbox" id="alOn" onchange="alSave()"> Alertas activas</label>
+<label class="small"><input type="checkbox" id="alSnd" onchange="alSave()"> Sonido y vibración</label>
+<span class="small">Audio alto desde</span>
+<input type="number" id="alThr" value="-3" min="-30" max="0" style="width:70px" onchange="alSave()">
+<span class="small">dB</span>
+<button onclick="raise('test','Alerta de prueba')">Probar</button>
+</div>
+<div class="small" style="margin-top:6px">Avisa si se pierde la conexión con vMix, si se corta el stream, la grabación o la salida externa sin haberlo hecho desde este panel, y si el audio del master supera el umbral. Para que suene, hay que haber tocado la pantalla al menos una vez.</div>
+</section>
+<section>
+<h2>Bitácora de emisión</h2>
+<div class="row">
+<button class="go" onclick="logDownload()">⭳ Descargar bitácora (.txt)</button>
+<button onclick="guard(this,logClear)">🗑 Vaciar bitácora</button>
+</div>
+<div id="logList" style="margin-top:10px;max-height:280px;overflow-y:auto"></div>
+<div class="small" style="margin-top:6px">Se arma sola con lo que pasa en el panel: cortes y cámaras al aire, gráficos, repeticiones, grabación/stream, bloques de la escaleta y alertas. Queda guardada en este dispositivo aunque se recargue la página.</div>
+</section>
+<section>
+<h2>Mensajes a cámaras <span class="small">(experimental)</span></h2>
+<div class="row">
+<span class="small">Input del título de mensajes</span>
+<input type="number" id="msgIn" min="1" style="width:70px" onchange="msgSave()">
+</div>
+<div class="row" style="margin-top:8px">
+<select id="msgCam"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+<input type="text" id="msgTxt" placeholder="Mensaje corto (ej: buscá al arquero)" style="flex:1;min-width:140px">
+<button class="go" onclick="msgSend()">Enviar</button>
+</div>
+<div class="small" id="msgStatus" style="margin-top:4px;color:#d29922"></div>
+<div class="small" style="margin-top:6px">No probado contra un vMix real: ensayarlo antes de confiar en él para un programa en vivo. Hace falta armar en vMix, una sola vez, un input de título con un campo de texto por cámara, llamado <font style="font-family:ui-monospace,monospace">Cam1.Text</font>, <font style="font-family:ui-monospace,monospace">Cam2.Text</font>, etc. (uno por cada cámara que tenga tally). El celular en modo tally de esa cámara muestra el mensaje unos segundos, con una vibración corta.</div>
+</section>
+<section>
+<h2>Configuración</h2>
+<div class="row">
+<button onclick="cfgDownload()">Exportar (descargar archivo)</button>
+<button onclick="admin(()=>$('#cfgFile').click())">Importar archivo</button>
+<input type="file" id="cfgFile" accept=".json,application/json" style="display:none" onchange="cfgPick(this)">
+</div>
+<div class="row" style="margin-top:8px">
+<button onclick="$('#cfgTxt').value=cfgExport();$('#cfgTxt').select()">Mostrar código</button>
+<button onclick="admin(()=>cfgImportText($('#cfgTxt').value))">Cargar desde código</button>
+</div>
+<textarea id="cfgTxt" placeholder="Código de configuración (para copiar o pegar)" style="margin-top:8px;min-height:80px"></textarea>
+<div class="small" id="cfgMsg" style="margin-top:6px;color:#d29922"></div>
+<div class="small" style="margin-top:6px">Incluye páginas de fuentes, multipantalla, secuencias, escaleta, scripts, PTZ, presets de mezcla y alertas. No incluye la dirección de vMix de cada dispositivo. Al importar, se reemplaza la configuración actual.</div>
+<div class="row" style="margin-top:14px;border-top:1px solid var(--b);padding-top:10px">
+<span class="small" id="pinStat"></span>
+</div>
+<div class="row" style="margin-top:8px">
+<button onclick="pinLockNow()">🔒 Bloquear edición ahora</button>
+<button onclick="admin(pinChangeOpen)">Cambiar clave</button>
+</div>
+<div id="pinChg" style="display:none;margin-top:8px">
+<input type="password" id="pinNew1" placeholder="Nueva clave (mínimo 4 caracteres)" style="width:100%;margin-bottom:6px">
+<input type="password" id="pinNew2" placeholder="Repetir nueva clave" style="width:100%">
+<div class="row" style="margin-top:8px">
+<button class="go" onclick="pinChangeSave()">Guardar nueva clave</button>
+<button onclick="$('#pinChg').style.display='none'">Cancelar</button>
+</div>
+<div class="small" id="pinChgMsg" style="margin-top:4px;color:#d29922"></div>
+</div>
+<div class="row" style="margin-top:14px;border-top:1px solid var(--b);padding-top:10px">
+<span class="small">Modo tally en este celular: cámara</span>
+<input type="number" id="tyCamIn" min="1" max="8" style="width:70px">
+<button class="go" onclick="tallyActivate($('#tyCamIn').value)">Activar</button>
+</div>
+<div class="small" id="tyMsg" style="margin-top:4px;color:#d29922"></div>
+<div class="small" style="margin-top:6px">Convierte este dispositivo en un tally: una pantalla grande y simple que avisa si esa cámara está en preview o al aire, sin mostrar el resto de los controles. Útil para dárselo a un camarógrafo. Para volver al panel completo, entrar al modo tally y tocar "Salir del modo tally".</div>
+<div class="small" style="margin-top:8px">La clave evita que alguien sin querer, o sin saber, entre a cambiar el armado interno (Configurar, Editar, Escaleta, Importar). No es una protección fuerte: se guarda en este navegador y cualquiera con conocimientos técnicos podría revisarla en el código. Al crear la clave por primera vez queda ya desbloqueada en este dispositivo; para pedirla de nuevo, tocar "Bloquear edición ahora" o cerrar y volver a abrir la página.</div>
+</section>
+</div>
+<footer>© Krusty Web App · Madrid 2026</footer><script>const $=t=>document.querySelector(t);let host="127.0.0.1:8088",N=0,names={};try{host=localStorage.getItem("vmhost")||host}catch(t){}let TALLY=null;try{const e=new URLSearchParams(location.search);if(e.get("host")&&(host=e.get("host")),e.get("msgin"))try{localStorage.setItem("vmmsgin",e.get("msgin"))}catch(a){}const n=location.hash.match(/^#tally(\d{1,2})$/i);if(n)TALLY=parseInt(n[1]),localStorage.setItem("vmtally",TALLY);else{const o=localStorage.getItem("vmtally");o&&(TALLY=parseInt(o))}}catch(s){}$("#host").value=host;let authHdr="";try{const l=localStorage.getItem("vmuser")||"",r=localStorage.getItem("vmpass")||"";$("#vmUser").value=l,$("#vmPass").value=r,(l||r)&&(authHdr="Basic "+btoa(l+":"+r))}catch(c){}function tallyActivate(t){if(!(t=parseInt(t))||t<1||t>8)$("#tyMsg").textContent="Poné un número de cámara de 1 a 8.";else{try{localStorage.setItem("vmtally",t)}catch(t){}location.hash="",location.reload()}}function tallyExit(){try{localStorage.removeItem("vmtally")}catch(t){}location.hash="",location.reload()}function msgSave(){try{localStorage.setItem("vmmsgin",$("#msgIn").value)}catch(t){}}function msgLoad(){try{$("#msgIn").value=localStorage.getItem("vmmsgin")||""}catch(t){}}function msgSend(){const t=$("#msgIn").value,e=$("#msgCam").value,n=$("#msgTxt").value.trim();t?(vm("SetText",{Input:t,SelectedName:"Cam"+e+".Text",Value:n}),logAdd("Mensaje a cámara "+e+": "+n),$("#msgStatus").textContent="Enviado a cámara "+e+" a las "+(new Date).toLocaleTimeString("es-ES",{hour12:!1})+"."):$("#msgStatus").textContent="Poné primero el número del input de mensajes."}function url(t,e){let n="Function="+encodeURIComponent(t);for(const t in e)n+="&"+t+"="+encodeURIComponent(e[t]);return"http://"+host+"/api/?"+n}let stopT=0;function vm(t,e={}){/^Stop(Streaming|Recording|External)$/.test(t)&&(stopT=Date.now()),logFromCall(t,e);const n=authHdr?{headers:{Authorization:authHdr}}:{mode:"no-cors"};fetch(url(t,e),n).catch(()=>{})}let last=0;function vmT(t,e){const n=Date.now();n-last>80&&(last=n,vm(t,e))}function setHost(){host=$("#host").value.trim();try{localStorage.setItem("vmhost",host)}catch(t){}const t=$("#vmUser").value,e=$("#vmPass").value;try{localStorage.setItem("vmuser",t),localStorage.setItem("vmpass",e)}catch(t){}authHdr=t||e?"Basic "+btoa(t+":"+e):"",poll()}function fetchOpts(){return authHdr?{headers:{Authorization:authHdr}}:{}}function cam(t){$("#direct").checked?vm("CutDirect",{Input:t}):vm("PreviewInput",{Input:t})}function setTxt(){vm("SetText",{Input:$("#gIn").value,SelectedName:$("#gField").value,Value:$("#gText").value});const t=$("#gField2").value.trim();t&&vm("SetText",{Input:$("#gIn").value,SelectedName:t,Value:$("#gText2").value})}let mediaList=[];function mediaRender(){const t=$("#mediaList");if(t){if(!mediaList.length)return t.innerHTML="",void($("#mediaMsg").textContent="No hay videos ni audios cargados en vMix.");$("#mediaMsg").textContent="",t.innerHTML="",mediaList.forEach(e=>{const n=Math.max(0,e.dur-e.pos),a=e.dur?Math.min(100,100*e.pos/e.dur):0,o=document.createElement("div");o.className="strip",o.style.flexWrap="wrap",o.innerHTML='<div class="n" style="width:auto;flex:1;min-width:90px">'+e.n+" "+e.t+'</div><span class="mono small">'+fmt(n/1e3)+'</span><button data-act="pp">'+("Running"===e.state?"⏸":"▶")+'</button><button data-act="rs">⏮</button>';const s=document.createElement("div");s.className="vu",s.style.flexBasis="100%";const l=document.createElement("i");l.style.width=100-a+"%",s.appendChild(l),o.appendChild(s),o.querySelector('[data-act="pp"]').onclick=()=>vm("Running"===e.state?"Pause":"Play",{Input:e.n}),o.querySelector('[data-act="rs"]').onclick=()=>vm("Restart",{Input:e.n}),t.appendChild(o)})}}let titleLib=[];try{titleLib=JSON.parse(localStorage.getItem("vmtitles")||"[]")}catch(i){}Array.isArray(titleLib)||(titleLib=[]);const titleLibSave=()=>{try{localStorage.setItem("vmtitles",JSON.stringify(titleLib))}catch(t){}};function titleSave(){const t=$("#gText").value.trim();t&&(titleLib.push({n:t,c:$("#gText2").value.trim()}),titleLibSave(),titleLibRender())}function titleApply(t){const e=titleLib[t];e&&($("#gText").value=e.n,$("#gText2").value=e.c,setTxt(),setTimeout(()=>ov("In"),200))}function titleDel(t){titleLib.splice(t,1),titleLibSave(),titleLibRender()}function titleLibRender(){const t=$("#titleLib");t&&(t.innerHTML="",titleLib.forEach((e,n)=>{const a=document.createElement("div");a.className="row",a.style.gap="2px";const o=document.createElement("button");o.className="seq",o.style.flex="none",o.textContent=e.n+(e.c?" · "+e.c:""),o.onclick=()=>titleApply(n);const s=document.createElement("button");s.textContent="×",s.onclick=()=>guard(s,()=>titleDel(n)),a.append(o,s),t.appendChild(a)}))}function ov(t){vm("OverlayInput"+$("#gOv").value+t,{Input:$("#gIn").value})}function build(t){N=t,$("#aud").innerHTML="",Object.keys(mlv).forEach(t=>{"i"===t[0]&&delete mlv[t]});for(let e=1;e<=t;e++){const t=document.createElement("div");t.className="strip",t.innerHTML='<div class="n" id="a'+e+'">'+e+'</div><div class="sl"><input id="vs'+e+'" type="range" min="0" max="100" value="100" oninput="vmT(\'SetVolume\',{Input:'+e+',Value:this.value})"><div class="vu"><i id="v'+e+'a"></i></div><div class="vu"><i id="v'+e+'b"></i></div></div><button class="so" id="so'+e+"\" onclick=\"vm('Solo',{Input:"+e+'})">S</button><button id="mu'+e+"\" onclick=\"vm('Audio',{Input:"+e+'})">MUTE</button>',$("#aud").appendChild(t);const n=document.createElement("div");n.className="buses",n.id="bs"+e,"MABCDEFG".split("").forEach(t=>{const a=document.createElement("button");a.className="bc",a.textContent=t,a.dataset.l=t,a.onclick=()=>vm("AudioBus",{Input:e,Value:t}),n.appendChild(a)}),$("#aud").appendChild(n),mbind("i"+e+"a",$("#v"+e+"a")),mbind("i"+e+"b",$("#v"+e+"b"))}}async function poll(){try{const t=await fetch("http://"+host+"/api",fetchOpts()),e=(new DOMParser).parseFromString(await t.text(),"text/xml"),n=[...e.querySelectorAll("inputs > input")],a=Math.min(16,Math.max(8,n.length));a!==N&&build(a);const o={};n.forEach(t=>{const e=t.getAttribute("number"),n=t.getAttribute("title")||"";o[e]=n;const a=$("#a"+e);a&&(a.textContent=e+" "+n)}),inputsList=n.map(t=>({n:+t.getAttribute("number"),t:t.getAttribute("title")||""})),names=o;const s=["Video","AudioFile","Flash","VideoList"];mediaList=n.filter(t=>s.includes(t.getAttribute("type")||"")).map(t=>({n:t.getAttribute("number"),t:t.getAttribute("title")||"",state:t.getAttribute("state")||"",pos:parseInt(t.getAttribute("position"))||0,dur:parseInt(t.getAttribute("duration"))||0})),mediaRender();const l=JSON.stringify(o);l!==lastNames&&(lastNames=l,gridRender(),lgRender(),xRender()),act=e.querySelector("active")?.textContent,pre=e.querySelector("preview")?.textContent,tallyPaint(),S.rec="True"===e.querySelector("vmix > recording")?.textContent,S.stm="True"===e.querySelector("vmix > streaming")?.textContent,S.ext="True"===e.querySelector("vmix > external")?.textContent,statusPaint();const r=e.querySelector("vmix > audio > master");r&&(mset("M1",r.getAttribute("meterF1")),mset("M2",r.getAttribute("meterF2"))),n.forEach(t=>{const e=t.getAttribute("number");mset("i"+e+"a",t.getAttribute("meterF1")),mset("i"+e+"b",t.getAttribute("meterF2"))});const c={};n.forEach(t=>{c[t.getAttribute("key")]=t.getAttribute("number")});const i={};e.querySelectorAll("vmix > overlays > overlay").forEach(t=>{const e=(t.textContent||"").trim();i[t.getAttribute("number")]=e?c[e]||e:""}),OV=i,ovPaint();const u=t=>t&&!t.matches(":active");if(AUD.inputs={},n.forEach(t=>{const e=t.getAttribute("number"),n=t.getAttribute("volume");if(null===n)return;const a=(t.getAttribute("audiobusses")||"").split(",").map(t=>t.trim()).filter(Boolean),o="True"===t.getAttribute("muted"),s="True"===t.getAttribute("solo");AUD.inputs[e]={v:parseFloat(n),m:o,s:s,b:a};const l=$("#vs"+e);u(l)&&(l.value=n),$("#mu"+e)?.classList.toggle("live",o),$("#so"+e)?.classList.toggle("on",s),document.querySelectorAll("#bs"+e+" .bc").forEach(t=>t.classList.toggle("on",a.includes(t.dataset.l)))}),r){AUD.master=parseFloat(r.getAttribute("volume"));const t=$("#mVol");u(t)&&(t.value=r.getAttribute("volume")),$("#mMute").classList.toggle("live","True"===r.getAttribute("muted"))}"ABCD".split("").forEach(t=>{const n=e.querySelector("vmix > audio > bus"+t),a=$("#bus"+t);if(n&&a){const t=a.querySelector("input");u(t)&&(t.value=n.getAttribute("volume")),a.querySelector("button").classList.toggle("live","True"===n.getAttribute("muted"))}}),okPoll();const m=Date.now()-stopT<=8e3;!prevS.stm||S.stm||m||raise("stm","STREAM cortado"),!prevS.rec||S.rec||m||raise("rec","GRABACIÓN detenida"),!prevS.ext||S.ext||m||raise("ext","Salida EXTERNA cortada"),prevS={rec:S.rec,stm:S.stm,ext:S.ext};Math.max(mlv.M1?mlv.M1.t:0,mlv.M2?mlv.M2.t:0)>=(AL.thr+60)/60&&(lastHi=Date.now(),raise("clip","Audio del master muy alto (sobre "+AL.thr+" dB)")),$("#dot").className="dot ok",$("#st").textContent="Conectado a "+host}catch(t){$("#dot").className="dot",$("#st").textContent="Sin lectura de estado (los botones igual pueden andar)",S.rec=S.stm=S.ext=!1,statusPaint(),meterZero(),OV={},ovPaint(),fails++,fails>=3&&raise("conn","Sin conexión con vMix")}}const S={rec:!1,stm:!1,ext:!1},mlv={};function mbind(t,e){const n=document.createElement("b");e.parentNode.appendChild(n),mlv[t]={el:e,pk:n,t:0,c:0,p:0,h:0}}function mset(t,e){const n=mlv[t];if(!n)return;const a=parseFloat(e)||0,o=20*Math.log10(Math.max(a,1e-6));n.t=Math.min(1,Math.max(0,(o+60)/60))}function meterZero(){for(const t in mlv)mlv[t].t=0}let vuT=performance.now();function vuLoop(t){const e=(t-vuT)/1e3;vuT=t;for(const n in mlv){const a=mlv[n];a.c=a.t>=a.c?a.t:Math.max(a.t,a.c-.5*e),a.el.style.width=100*(1-a.c)+"%",a.c>=a.p?(a.p=a.c,a.h=t+1500):t>a.h&&(a.p=Math.max(a.c,a.p-.3*e)),a.pk.style.display=a.p>.01?"block":"none",a.pk.style.left=100*a.p+"%",a.pk.style.background=a.p>.9?"#ff7b72":"#fff"}requestAnimationFrame(vuLoop)}function statusPaint(){$("#lOn").classList.toggle("on",S.stm||S.ext),$("#lRec").classList.toggle("on",S.rec),$("#lStm").classList.toggle("on",S.stm),$("#lExt").classList.toggle("on",S.ext);const t={bRec:[S.rec,"■ Parar REC","● Grabar"],bStm:[S.stm,"■ Cortar STREAM","▶ Iniciar STREAM"],bExt:[S.ext,"■ Cortar EXT","▶ Iniciar EXT"]};for(const e in t){const n=$("#"+e);n.classList.toggle("live",t[e][0]),n.dataset.arm||(n.textContent=t[e][0]?t[e][1]:t[e][2])}$("#nowPgm").textContent=act?act+" "+(names[act]||""):"-",$("#nowPvw").textContent=pre?pre+" "+(names[pre]||""):"-"}function guard(t,e){const n=()=>{delete t.dataset.arm,t.classList.remove("arm"),t.textContent=t.dataset.t,statusPaint()};if(t.dataset.arm)return clearTimeout(+t.dataset.arm),n(),void e();t.dataset.t=t.textContent,t.dataset.arm=String(setTimeout(n,3e3)),t.classList.add("arm"),t.textContent="¿CONFIRMAR?"}let OV={},ovKeys="";const ovLast={};function ovPaint(){const t=Object.keys(OV).sort((t,e)=>t-e),e=$("#ovBox");t.join()!==ovKeys&&(ovKeys=t.join(),e.innerHTML="",t.forEach(t=>{const n=document.createElement("button");n.id="ov"+t,n.style.cssText="flex:1;min-width:130px;text-align:left",n.onclick=()=>{OV[t]?vm("OverlayInput"+t+"Out"):vm("OverlayInput"+t+"In",{Input:ovLast[t]||$("#gIn").value})},e.appendChild(n)})),t.forEach(t=>{const e=$("#ov"+t),n=OV[t];n&&(ovLast[t]=n),e.classList.toggle("live",!!n),e.textContent="DSK "+t+" · "+(n?"● "+n+" "+(names[n]||""):"libre")});const n=t.filter(t=>OV[t]),a=$("#lGfx");a.classList.toggle("on",n.length>0),a.textContent=n.length?"GFX "+n.join(","):"GFX",document.querySelectorAll("#cams button").forEach(t=>t.classList.toggle("ovl",n.some(e=>OV[e]===t.dataset.n)))}let progStart=0;try{progStart=+localStorage.getItem("vmprog")||0}catch(u){}const cd={set:300,left:300,end:0,run:!1},pad2=t=>String(t).padStart(2,"0");function fmt(t){t=Math.max(0,Math.round(t));const e=Math.floor(t/3600),n=Math.floor(t%3600/60);return(e?e+":":"")+pad2(n)+":"+pad2(t%60)}function parseT(t){const e=String(t).trim().split(":").map(Number);return!e.length||e.some(isNaN)?0:1===e.length?e[0]:2===e.length?60*e[0]+e[1]:3600*e[0]+60*e[1]+e[2]}function pgmStart(){progStart=Date.now();try{localStorage.setItem("vmprog",progStart)}catch(t){}}function pgmReset(){progStart=0;try{localStorage.removeItem("vmprog")}catch(t){}}function cdSet(t){cd.set=parseT(t),cd.left=cd.set,cd.run=!1,$("#cdIn").value=fmt(cd.set)}function cdToggle(){cd.run?(cd.left=Math.max(0,(cd.end-Date.now())/1e3),cd.run=!1):(cd.left<=0&&(cd.left=cd.set),cd.end=Date.now()+1e3*cd.left,cd.run=!0)}function cdReset(){cd.left=cd.set,cd.run=!1}function tick(){const t=(new Date).toLocaleTimeString("es-ES",{hour12:!1});$("#clock").textContent=t,$("#lockClock").textContent=t;let e=cd.run?Math.max(0,(cd.end-Date.now())/1e3):cd.left;cd.run&&e<=0&&(cd.run=!1,cd.left=0);const n=$("#cd");n.textContent=fmt(Math.ceil(e)),n.className="mono cd"+(cd.run&&e<=10||0===e&&cd.set>0?" warn":""),$("#cdBtn").textContent=cd.run?"⏸":"▶";const a=progStart?fmt(Math.floor((Date.now()-progStart)/1e3)):"";$("#pgmT").textContent=progStart?a:"--:--";const o=cd.run||0===e&&cd.set>0;$("#barTimes").textContent=(progStart?"PGM "+a:"")+(progStart&&o?"  ·  ":"")+(o?"CD "+fmt(Math.ceil(e)):"")}function lock(t){t&&document.documentElement.style.setProperty("--barh",$("#bar").getBoundingClientRect().bottom+"px"),$("#lock").classList.toggle("on",t)}function lockInit(){const t=$("#unlockBtn");let e=null;const n="Mantené para desbloquear";t.onpointerdown=()=>{t.textContent="Seguí apretando…",e=setTimeout(()=>{lock(!1),t.textContent=n},1200)};t.onpointerup=t.onpointerleave=t.onpointercancel=()=>{clearTimeout(e),t.textContent=n},t.oncontextmenu=t=>t.preventDefault()}let X={scr:"",ptz:"",cam:1,sp:.5};function xLoad(){try{Object.assign(X,JSON.parse(localStorage.getItem("vmx")||"{}"))}catch(t){}$("#scrIn").value=X.scr,$("#ptzIn").value=X.ptz,$("#ptzCam").value=X.cam,$("#ptzSp").value=X.sp,xRender()}function xSave(){X={scr:$("#scrIn").value,ptz:$("#ptzIn").value,cam:parseInt($("#ptzCam").value)||1,sp:$("#ptzSp").value};try{localStorage.setItem("vmx",JSON.stringify(X))}catch(t){}xRender()}function xRender(){const t=$("#scrBtns");t.innerHTML="",X.scr.split(",").map(t=>t.trim()).filter(Boolean).forEach(e=>{const n=document.createElement("button");n.className="seq",n.textContent="▶ "+e,n.onclick=()=>vm("ScriptStart",{Value:e}),t.appendChild(n)});const e=$("#ptzBtns");e.innerHTML="",X.ptz.split(",").map(t=>parseInt(t)).filter(t=>t>0).forEach(t=>{const n=document.createElement("button");n.textContent=names[t]||"Pos "+t,n.onclick=()=>vm("PTZMoveToVirtualInputPosition",{Input:t}),e.appendChild(n)})}function ptzBtn(t,e,n){const a=document.createElement("button");a.textContent=t,a.style.touchAction="none";const o=()=>$("#ptzCam").value;if(!n)return a.onclick=()=>vm(e,{Input:o()}),a;a.onpointerdown=t=>{t.preventDefault(),a._on=!0,vm(e,{Input:o(),Value:$("#ptzSp").value})};return a.onpointerup=a.onpointerleave=a.onpointercancel=()=>{a._on&&(a._on=!1,vm(n,{Input:o()}))},a}function ptzInit(){const t="PTZMoveStop";[null,["▲","PTZMoveUp",t],null,["◀","PTZMoveLeft",t],["⌂","PTZHome"],["▶","PTZMoveRight",t],null,["▼","PTZMoveDown",t],null].forEach(t=>$("#pad").appendChild(t?ptzBtn(...t):document.createElement("div"))),$("#ptzZ").append(ptzBtn("Zoom +","PTZZoomIn","PTZZoomStop"),ptzBtn("Zoom −","PTZZoomOut","PTZZoomStop"))}let pages=[],pg=0,act=null,pre=null,lastNames="",inputsList=[];try{pages=JSON.parse(localStorage.getItem("vmpages")||"null")}catch(m){}Array.isArray(pages)&&pages.length||(pages=[{name:"Cámaras",slots:[1,2,3,4,5,6,7,8].map(t=>({n:t,label:"",color:""}))},{name:"Fuentes",slots:[9,10,11,12].map(t=>({n:t,label:"",color:""}))}]);const pagesSave=()=>{try{localStorage.setItem("vmpages",JSON.stringify(pages))}catch(t){}};function tabsRender(){$("#tabs").innerHTML="",pages.forEach((t,e)=>{const n=document.createElement("button");n.className="tab"+(e===pg?" on":""),n.textContent=t.name||"Sin nombre",n.onclick=()=>{pg=e,tabsRender(),gridRender(),"block"===$("#cfg").style.display&&cfgRender()},$("#tabs").appendChild(n)})}function gridRender(){const t=$("#cams");t.innerHTML="",(pages[pg]?.slots||[]).forEach(e=>{const n=document.createElement("button");n.className="cam",n.dataset.n=String(e.n),n.textContent=e.label||(names[e.n]?e.n+" "+names[e.n]:e.n),e.color&&(n.style.borderLeft="8px solid "+e.color),n.onclick=()=>cam(e.n),t.appendChild(n)}),tallyPaint()}function tallyPaint(){document.querySelectorAll("#cams button").forEach(t=>{const e=t.dataset.n;t.classList.toggle("act",e===act),t.classList.toggle("pre",e===pre&&e!==act)})}function cfgToggle(){const t=$("#cfg");t.style.display="block"===t.style.display?"none":"block","block"===t.style.display&&cfgRender()}function cfgRender(){const t=pages[pg];$("#pgName").value=t.name;const e=$("#slots");e.innerHTML="",t.slots.forEach((n,a)=>{const o=document.createElement("div");o.className="strip",o.innerHTML='<input type="number" min="1" style="width:64px"><input type="text" placeholder="Etiqueta (opcional)" style="flex:1;min-width:0"><input type="color" style="width:44px;padding:2px"><button>×</button>';const[s,l,r,c]=o.children;s.value=n.n,l.value=n.label,r.value=n.color||"#2d333b",s.oninput=()=>{n.n=parseInt(s.value)||1,slotsChanged()},l.oninput=()=>{n.label=l.value,slotsChanged()},r.oninput=()=>{n.color=r.value,slotsChanged()},c.onclick=()=>{t.slots.splice(a,1),slotsChanged(),cfgRender()},e.appendChild(o)})}function slotsChanged(){pagesSave(),gridRender()}function pgRename(t){pages[pg].name=t,pagesSave(),tabsRender()}function pgAdd(){pages.push({name:"Nueva",slots:[]}),pg=pages.length-1,pagesSave(),tabsRender(),gridRender(),cfgRender()}function pgDel(){pages.length<2||(pages.splice(pg,1),pg=0,pagesSave(),tabsRender(),gridRender(),cfgRender())}function slotAdd(){const t=pages[pg],e=t.slots[t.slots.length-1];t.slots.push({n:e?e.n+1:1,label:"",color:""}),slotsChanged(),cfgRender()}function slotsFromVmix(){inputsList.length&&(pages[pg].slots=inputsList.map(t=>({n:t.n,label:"",color:""})),slotsChanged(),cfgRender())}let layouts=[],lg=0;try{layouts=JSON.parse(localStorage.getItem("vmlayouts")||"null")}catch(d){}const lgMk=(t,e,n)=>({name:t,target:e,n:n,srcs:Array.from({length:n},(t,e)=>e+1)});Array.isArray(layouts)&&layouts.length||(layouts=[lgMk("2 ventanas",0,2),lgMk("4 ventanas",0,4),lgMk("6 ventanas",0,6),lgMk("8 ventanas",0,8)]);const lgSave=()=>{try{localStorage.setItem("vmlayouts",JSON.stringify(layouts))}catch(t){}};function lgApply(t=lg){const e=layouts[t];return e&&e.target?($("#lgMsg").textContent="",e.srcs.slice(0,e.n).forEach((t,n)=>vm("SetLayer",{Input:e.target,Value:n+1+","+t})),!0):($("#lgMsg").textContent="Poné el número del input multicapa de vMix.",!1)}function lgGo(t,e=lg){lgApply(e)&&setTimeout(()=>vm(t,{Input:layouts[e].target}),250)}function lgSet(t,e){layouts[lg][t]=e,lgSave(),"name"===t&&lgTabsRender()}function lgSetN(t){const e=layouts[lg];for(e.n=t;e.srcs.length<t;)e.srcs.push((e.srcs[e.srcs.length-1]||0)+1);lgSave(),lgRender()}function lgAdd(){layouts.push(lgMk("Nueva",0,2)),lg=layouts.length-1,lgSave(),lgRender()}function lgDel(){layouts.length<2||(layouts.splice(lg,1),lg=0,lgSave(),lgRender())}function lgTabsRender(){$("#lgTabs").innerHTML="",layouts.forEach((t,e)=>{const n=document.createElement("button");n.className="tab"+(e===lg?" on":""),n.textContent=t.name||"Sin nombre",n.onclick=()=>{lg=e,lgRender()},$("#lgTabs").appendChild(n)})}function lgSrcEl(t){const e=layouts[lg];let n;if(inputsList.length){if(n=document.createElement("select"),inputsList.forEach(t=>{const e=document.createElement("option");e.value=t.n,e.textContent=t.n+" "+t.t,n.appendChild(e)}),!inputsList.some(n=>n.n===e.srcs[t])){const a=document.createElement("option");a.value=e.srcs[t],a.textContent=String(e.srcs[t]),n.appendChild(a)}}else n=document.createElement("input"),n.type="number",n.min=1;return n.value=e.srcs[t],n.style.width="100%",n.onchange=n.oninput=()=>{e.srcs[t]=parseInt(n.value)||1,lgSave()},n}function lgRender(){const t=layouts[lg];lgTabsRender(),$("#lgName").value=t.name,$("#lgTarget").value=t.target||"",$("#lgN").value=t.n;const e=$("#lgGrid");e.innerHTML="",e.style.gridTemplateColumns="repeat("+[1,1,2,3,2,3,3,4,4][t.n]+",1fr)";for(let n=0;n<t.n;n++){const t=document.createElement("div");t.style.cssText="border:1px solid var(--b);border-radius:8px;padding:8px;background:#0d1117";const a=document.createElement("div");a.className="small",a.textContent="Ventana "+(n+1),t.appendChild(a),t.appendChild(lgSrcEl(n)),e.appendChild(t)}}let EV={bank:1,items:[]};function clipCamsRender(t){const e=$("#rCamsClip");if(e){e.innerHTML="";for(let n=1;n<=8;n++){const a=document.createElement("button");a.className="chip"+(t&&t[n-1]?" on":""),a.textContent=n+(names[n]?" "+names[n]:""),a.onclick=()=>vm("ReplayToggleLastEventCamera"+n),e.appendChild(a)}}}function evTimeSec(t){const e=(t||"").split(":").map(Number);return e.length<3||e.some(isNaN)?null:3600*e[0]+60*e[1]+e[2]}function evParseList(t){return[...t.querySelectorAll("event")].map(t=>({inP:t.querySelector("inPoint")?.textContent||"",outP:t.querySelector("outPoint")?.textContent||"",desc:(t.querySelector("description")?.textContent||"").trim(),angles:[...t.querySelectorAll("selectedAngles")].map(t=>"True"===t.textContent)})).sort((t,e)=>t.inP<e.inP?1:t.inP>e.inP?-1:0)}async function evRefresh(){const t=parseInt($("#rBanco")?.value)||1;try{const e=[...(new DOMParser).parseFromString(await(await fetch("http://"+host+"/ReplayEventsAPI/",fetchOpts())).text(),"text/xml").querySelectorAll("list")];EV.items=evParseList(e.find(e=>e.getAttribute("number")===String(t))||{querySelectorAll:()=>[]}),EV.bank=t,EV.counts=Array.from({length:8},(t,n)=>{const a=e.find(t=>t.getAttribute("number")===String(n+1));return a?a.querySelectorAll("event").length:0}),$("#evMsg").textContent=""}catch(t){$("#evMsg").textContent="Sin lectura de los clips (¿Replay activo en vMix?)."}evRender(),bankCountsRender()}function bankCountsRender(){const t=$("#rBancoCounts");t&&EV.counts&&(t.innerHTML="",EV.counts.forEach((e,n)=>{const a=document.createElement("span");a.className="chip"+(n+1===EV.bank?" on":""),a.textContent="Banco "+(n+1)+" ("+e+")",t.appendChild(a)}))}function evRender(){const t=$("#evList");t&&(t.innerHTML="",EV.items.length||(t.innerHTML='<div class="small">No hay clips marcados en este banco.</div>'),EV.items.forEach((e,n)=>{const a=document.createElement("div");a.className="rd";const o=evTimeSec(e.inP),s=evTimeSec(e.outP),l=null!=o&&null!=s?fmt(Math.max(0,s-o)):"",r=e.angles.map((t,e)=>t?e+1:null).filter(Boolean).join(","),c=document.createElement("span");c.className="nm2",c.textContent=e.desc&&"-"!==e.desc?e.desc:"Clip "+(n+1);const i=document.createElement("span");i.className="tg",i.textContent=l+(r?"  ·  cám "+r:""),a.append(c,i),a.onclick=()=>vm("ReplayPlayEventToOutput",{Value:n}),t.appendChild(a)}),clipCamsRender(EV.items[0]?EV.items[0].angles:null))}function playResumen(){const t=parseInt($("#rResBanco").value)||2,e=parseInt($("#rBanco").value)||1;logAdd("Resumen multicámara reproducido (banco "+t+")"),vm("ReplaySelectEvents"+t),setTimeout(()=>{vm("ReplayPlayAllEventsToOutput",{Channel:"A"}),setTimeout(()=>vm("ReplaySelectEvents"+e),500)},300)}let ADMIN=!1,pinCb=null;function pinGet(){try{return localStorage.getItem("vmpin")}catch(t){return null}}function pinSet(t){try{localStorage.setItem("vmpin",t)}catch(t){}}function pinStatPaint(){const t=pinGet();$("#pinStat").textContent=(t?"Clave configurada. ":"Todavía no hay clave: se crea la primera vez que se entra a editar. ")+(ADMIN?"Edición desbloqueada en este dispositivo.":"Edición bloqueada.")}function admin(t){ADMIN?t():(pinCb=t,$("#pinMsg").textContent=pinGet()?"Ingresá la clave para editar.":"Todavía no hay clave: creá una (mínimo 4 caracteres).",$("#pinIn").value="",$("#pinModal").classList.add("on"),setTimeout(()=>$("#pinIn").focus(),50))}function pinCancel(){$("#pinModal").classList.remove("on"),pinCb=null}function pinOk(){const t=$("#pinIn").value.trim(),e=pinGet();if(!e)return t.length<4?void($("#pinMsg").textContent="Mínimo 4 caracteres."):(pinSet(t),ADMIN=!0,$("#pinModal").classList.remove("on"),pinStatPaint(),pinCb&&pinCb(),void(pinCb=null));t===e?(ADMIN=!0,$("#pinModal").classList.remove("on"),pinStatPaint(),pinCb&&pinCb(),pinCb=null):($("#pinMsg").textContent="Clave incorrecta.",$("#pinIn").value="")}function pinLockNow(){ADMIN=!1,pinStatPaint(),["#cfg","#seqEd","#rdEd","#pinChg"].forEach(t=>{const e=$(t);e&&(e.style.display="none")})}function pinChangeOpen(){$("#pinChg").style.display="block"}function pinChangeSave(){const t=$("#pinNew1").value,e=$("#pinNew2").value;t.length<4?$("#pinChgMsg").textContent="Mínimo 4 caracteres.":t===e?(pinSet(t),$("#pinNew1").value=$("#pinNew2").value="",$("#pinChgMsg").textContent="",$("#pinChg").style.display="none",pinStatPaint()):$("#pinChgMsg").textContent="Las dos claves no coinciden."}function rdEditToggle(){const t=$("#rdEd");t.style.display="block"===t.style.display?"none":"block"}let LOG=[];try{LOG=JSON.parse(localStorage.getItem("vmlog")||"[]")}catch(p){}function logSave(){try{localStorage.setItem("vmlog",JSON.stringify(LOG.slice(-500)))}catch(t){}}function logAdd(t){LOG.push({t:Date.now(),msg:t}),LOG.length>500&&(LOG=LOG.slice(-500)),logSave(),logRender()}function logRender(){const t=$("#logList");t&&(t.innerHTML="",LOG.slice().reverse().forEach(e=>{const n=document.createElement("div");n.style.cssText="padding:4px 0;border-bottom:1px solid var(--b);font-size:13px";const a=document.createElement("span");a.className="mono",a.textContent=new Date(e.t).toLocaleTimeString("es-ES",{hour12:!1}),n.appendChild(a),n.appendChild(document.createTextNode("  "+e.msg)),t.appendChild(n)}))}function logDownload(){const t=LOG.map(t=>new Date(t.t).toLocaleString("es-ES",{hour12:!1})+"  "+t.msg),e=new Blob([t.join("\n")],{type:"text/plain"}),n=document.createElement("a");n.href=URL.createObjectURL(e),n.download="bitacora-"+(new Date).toISOString().slice(0,10)+".txt",document.body.appendChild(n),n.click(),n.remove(),setTimeout(()=>URL.revokeObjectURL(n.href),1e3)}function logClear(){LOG=[],logSave(),logRender()}function airMsg(t){return"Al aire: "+(pre||"?")+(names[pre]?" "+names[pre]:"")+" ("+t+")"}function logFromCall(t,e){let n=null;"CutDirect"===t?n="Al aire: "+e.Input+(names[e.Input]?" "+names[e.Input]:"")+" (directo)":"Cut"===t?n=airMsg("corte"):"Fade"===t?n=airMsg("fade"):"Merge"===t?n=airMsg("merge"):"Stinger1"===t?n=airMsg("stinger"):"FadeToBlack"===t?n="Al aire: NEGRO (fundido)":"StartRecording"===t?n="Grabación INICIADA":"StopRecording"===t?n="Grabación DETENIDA":"StartStreaming"===t?n="Stream INICIADO":"StopStreaming"===t?n="Stream CORTADO":"StartExternal"===t?n="Salida externa INICIADA":"StopExternal"===t?n="Salida externa CORTADA":"ReplayPlayEventToOutput"===t?n="Repetición al aire (clip "+(null!=e.Value?+e.Value+1:"?")+")":"ReplayPlayLastEventToOutput"===t?n="Repetición al aire (último clip)":/^OverlayInput\dIn$/.test(t)?n="Gráfico IN (canal "+t.match(/\d/)[0]+", input "+e.Input+(names[e.Input]?" "+names[e.Input]:"")+")":/^OverlayInput\dOut$/.test(t)?n="Gráfico OUT (canal "+t.match(/\d/)[0]+")":"OverlayInputAllOff"===t&&(n="Todos los gráficos OUT"),n&&logAdd(n)}const AL={on:!0,sound:!0,thr:-3},ALR={},snooze={};let ac=null,fails=0,prevS={rec:!1,stm:!1,ext:!1},lastHi=0;function beepOnce(){if(!ac)return;const t=ac.createOscillator(),e=ac.createGain();t.frequency.value=880,e.gain.value=.15,t.connect(e),e.connect(ac.destination),t.start(),t.stop(ac.currentTime+.3)}function beep(){if(AL.sound){beepOnce(),setTimeout(beepOnce,450);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(t){}}}function raise(t,e){!AL.on||(snooze[t]||0)>Date.now()||(ALR[t]?ALR[t].msg=e:(ALR[t]={msg:e,t:Date.now()},beep(),alertsRender(),logAdd("⚠ "+e)))}function clearAlert(t,e){ALR[t]&&(delete ALR[t],e&&(snooze[t]=Date.now()+1e4),alertsRender())}function alertsRender(){const t=$("#alertBox");t.innerHTML="";for(const e in ALR){const n=document.createElement("div");n.className="alert";const a=document.createElement("span");a.textContent=ALR[e].msg+"  ("+new Date(ALR[e].t).toLocaleTimeString("es-ES",{hour12:!1})+")";const o=document.createElement("button");o.textContent="OK",o.onclick=()=>clearAlert(e,!0),n.append(a,o),t.appendChild(n)}}function okPoll(){fails=0,clearAlert("conn")}function alertTick(){ALR.clip&&Date.now()-lastHi>2500&&clearAlert("clip")}function alLoad(){try{Object.assign(AL,JSON.parse(localStorage.getItem("vmalerts")||"{}"))}catch(t){}$("#alOn").checked=AL.on,$("#alSnd").checked=AL.sound,$("#alThr").value=AL.thr}function alSave(){AL.on=$("#alOn").checked,AL.sound=$("#alSnd").checked,AL.thr=parseFloat($("#alThr").value),isNaN(AL.thr)&&(AL.thr=-3);try{localStorage.setItem("vmalerts",JSON.stringify(AL))}catch(t){}}document.addEventListener("pointerdown",()=>{try{ac||(ac=new(window.AudioContext||window.webkitAudioContext)),"suspended"===ac.state&&ac.resume()}catch(t){}});const CFG_KEYS=["vmpages","vmlayouts","vmseqs","vmx","vmmix","vmrundown","vmalerts"];function cfgExport(){const t={};return CFG_KEYS.forEach(e=>{try{const n=localStorage.getItem(e);null!==n&&(t[e]=n)}catch(t){}}),JSON.stringify({app:"panel-vmix",v:1,date:(new Date).toISOString(),data:t},null,1)}function cfgDownload(){const t=new Blob([cfgExport()],{type:"application/json"}),e=document.createElement("a");e.href=URL.createObjectURL(t),e.download="panel-vmix-config.json",document.body.appendChild(e),e.click(),e.remove(),setTimeout(()=>URL.revokeObjectURL(e.href),1e3),$("#cfgMsg").textContent="Archivo exportado: panel-vmix-config.json"}function cfgImportText(t){try{const e=JSON.parse(t);if("panel-vmix"!==e.app||!e.data)throw 0;CFG_KEYS.forEach(t=>{void 0!==e.data[t]&&localStorage.setItem(t,e.data[t])}),$("#cfgMsg").textContent="Configuración cargada. Recargando…",setTimeout(()=>location.reload(),600)}catch(t){$("#cfgMsg").textContent="El archivo o el texto no es una configuración válida."}}function cfgPick(t){const e=t.files[0];if(!e)return;const n=new FileReader;n.onload=()=>cfgImportText(n.result),n.readAsText(e),t.value=""}const AUD={master:100,inputs:{}};let MIX=[];try{MIX=JSON.parse(localStorage.getItem("vmmix")||"[]")}catch(g){}Array.isArray(MIX)||(MIX=[]);const mixStore=()=>{try{localStorage.setItem("vmmix",JSON.stringify(MIX))}catch(t){}};function busInit(){"ABCD".split("").forEach(t=>{const e=document.createElement("div");e.className="strip",e.id="bus"+t,e.innerHTML='<div class="n"><b>BUS '+t+'</b></div><div class="sl"><input type="range" min="0" max="100" value="100"></div><button>MUTE</button>',e.querySelector("input").oninput=function(){vmT("SetBus"+t+"Volume",{Value:this.value})},e.querySelector("button").onclick=()=>vm("BusXAudio",{Value:t}),$("#busBox").appendChild(e)})}function mixSave(){if(!Object.keys(AUD.inputs).length)return void($("#mixName").placeholder="Sin lectura de audio de vMix: no se puede guardar");const t=$("#mixName").value.trim()||"Mezcla "+(MIX.length+1),e={};for(const t in AUD.inputs){const n=AUD.inputs[t];e[t]={v:n.v,m:n.m,b:n.b}}const n={name:t,master:AUD.master,inputs:e},a=MIX.findIndex(e=>e.name===t);a>=0?MIX[a]=n:MIX.push(n),mixStore(),$("#mixName").value="",mixRender()}function mixApply(t){null==t.master||isNaN(t.master)||Math.round(t.master)===Math.round(AUD.master)||vm("SetMasterVolume",{Value:Math.round(t.master)});for(const e in t.inputs){const n=t.inputs[e],a=AUD.inputs[e]||{b:[]};void 0!==a.v&&Math.round(a.v)===Math.round(n.v)||vm("SetVolume",{Input:e,Value:Math.round(n.v)}),a.m!==n.m&&vm(n.m?"AudioOff":"AudioOn",{Input:e}),"MABCDEFG".split("").forEach(t=>{const o=n.b.includes(t);o!==(a.b||[]).includes(t)&&vm(o?"AudioBusOn":"AudioBusOff",{Input:e,Value:t})})}}function mixRender(){const t=$("#mixBtns");t.innerHTML="",MIX.forEach((e,n)=>{const a=document.createElement("div");a.className="row",a.style.gap="2px";const o=document.createElement("button");o.className="seq",o.style.flex="none",o.textContent="▶ "+e.name,o.onclick=()=>mixApply(e);const s=document.createElement("button");s.textContent="×",s.onclick=()=>guard(s,()=>{MIX.splice(n,1),mixStore(),mixRender()}),a.append(o,s),t.appendChild(a)})}const RD={txt:"Apertura | 0:30 | Entrada con título\nNota 1 | 3:00 | \nTanda | 2:00 | Fade a cámara 1\nCierre | 1:00 | ",cur:-1,next:0,start:0,rows:[],t:0};function rdSave(){try{localStorage.setItem("vmrundown",JSON.stringify({txt:RD.txt,cur:RD.cur,next:RD.next,start:RD.start}))}catch(t){}}function rdLoad(){try{const t=JSON.parse(localStorage.getItem("vmrundown")||"null");t&&Object.assign(RD,{txt:t.txt,cur:t.cur,next:t.next,start:t.start||0})}catch(t){}$("#rdTxt").value=RD.txt,rdRender()}function rdParse(t){return t.split("\n").map(t=>t.trim()).filter(Boolean).map(t=>{const e=t.split("|").map(t=>t.trim());return{name:e[0]||"Bloque",dur:parseT(e[1]||"0"),seq:e[2]||""}})}function rdRender(){RD.rows=rdParse(RD.txt),RD.next>RD.rows.length&&(RD.next=RD.rows.length),RD.cur>=RD.rows.length&&(RD.cur=-1);const t=$("#rdList");t.innerHTML="",RD.rows.forEach((e,n)=>{const a=document.createElement("div");a.className="rd"+(n===RD.cur?" cur":n===RD.next?" nxt":n<RD.next?" done":"");const o=document.createElement("span");o.className="tg",o.textContent=n+1+".";const s=document.createElement("span");s.className="nm2",s.textContent=e.name;const l=document.createElement("span");l.className="tg",l.textContent=e.seq?"> "+e.seq:"";const r=document.createElement("span");r.className="mono",r.id="rt"+n,r.textContent=e.dur?fmt(e.dur):"",a.append(o,s,l,r),a.onclick=()=>{RD.next=n,rdSave(),rdRender()},t.appendChild(a)});const e=RD.rows[RD.next];$("#rdNext").textContent=e?"SIGUIENTE: "+e.name:"Fin de la escaleta",$("#rdTot").textContent="Duración total prevista: "+fmt(RD.rows.reduce((t,e)=>t+e.dur,0)),$("#barRd").textContent=RD.rows[RD.cur]?"Bloque: "+RD.rows[RD.cur].name:""}function rdGo(){if(Date.now()-RD.t<1e3)return;RD.t=Date.now();const t=RD.rows[RD.next];if(t){if(RD.cur=RD.next,RD.next++,RD.start=Date.now(),logAdd("Bloque: "+t.name),t.seq){const e=seqs.findIndex(e=>e.name.toLowerCase()===t.seq.toLowerCase());e>=0?runSeq(e):raise("rd",'Escaleta: no existe la secuencia "'+t.seq+'"')}t.dur&&(cdSet(fmt(t.dur)),cdToggle()),rdSave(),rdRender()}}function rdRepeat(){RD.cur>=0&&(RD.next=RD.cur,RD.t=0,rdGo())}function rdReset(){RD.cur=-1,RD.next=0,RD.start=0,rdSave(),rdRender()}function rdTick(){const t=RD.rows[RD.cur];if(!t||!t.dur)return;const e=$("#rt"+RD.cur);if(!e)return;const n=t.dur-(Date.now()-RD.start)/1e3;e.textContent=n>=0?fmt(Math.ceil(n)):"+"+fmt(Math.ceil(-n)),e.classList.toggle("over",n<0)}let seqs=[],ab=!1,running=null;try{seqs=JSON.parse(localStorage.getItem("vmseqs")||"null")}catch(v){}Array.isArray(seqs)&&seqs.length||(seqs=[{name:"Entrada con título",steps:"cam 2\ntexto Nombre Apellido\ntitulo in\nesperar 5\ntitulo out"},{name:"Fade a cámara 1",steps:"preview 1\nfade"}]);const seqSaveAll=()=>{try{localStorage.setItem("vmseqs",JSON.stringify(seqs))}catch(t){}},sleep=t=>new Promise(e=>setTimeout(e,1e3*t));async function runSeq(t){if(null===running){running=t,ab=!1,seqRender();for(const e of seqs[t].steps.split("\n")){if(ab)break;const t=e.trim();if(!t)continue;const[n,...a]=t.split(/\s+/),o=a.join(" ");switch(n.toLowerCase()){case"cam":vm("CutDirect",{Input:o});break;case"preview":vm("PreviewInput",{Input:o});break;case"cut":vm("Cut");break;case"fade":vm("Fade");break;case"merge":vm("Merge");break;case"negro":vm("FadeToBlack");break;case"marcar":vm("ReplayMarkInOut",{Value:parseFloat(o)||10});break;case"repe":vm("ReplayPlayLastEventToOutput");break;case"nombre":vm("ReplaySetLastEventText",{Value:o});break;case"resumen":playResumen();break;case"nota":logAdd(o);break;case"play":vm("Play",{Input:o});break;case"pausa":vm("Pause",{Input:o});break;case"reiniciar":vm("Restart",{Input:o});break;case"mensaje":{const t=o.indexOf(" "),e=t>0?o.slice(0,t):o,n=t>0?o.slice(t+1):"",a=$("#msgIn").value;a&&vm("SetText",{Input:a,SelectedName:"Cam"+e+".Text",Value:n});break}case"angulo":vm("ReplayACamera"+o);break;case"script":vm("ScriptStart",{Value:o});break;case"mezcla":{const t=MIX.find(t=>t.name.toLowerCase()===o.toLowerCase());t&&mixApply(t);break}case"ptz":vm("PTZMoveToVirtualInputPosition",{Input:o});break;case"multi":{const t=(parseInt(o)||1)-1;layouts[t]&&lgApply(t)&&(await sleep(.25),vm("CutDirect",{Input:layouts[t].target}));break}case"texto":$("#gText").value=o,setTxt();break;case"titulo":ov("out"===o.toLowerCase()?"Out":"In");break;case"esperar":{const t=Date.now()+1e3*(parseFloat(o)||0);for(;Date.now()<t&&!ab;)await sleep(.1);break}case"vmix":{const t=a[0],e={};a.slice(1).forEach(t=>{const n=t.indexOf("=");n>0&&(e[t.slice(0,n)]=t.slice(n+1))}),t&&vm(t,e);break}}await sleep(.15)}running=null,seqRender()}}function seqRender(){$("#seqs").innerHTML="",seqs.forEach((t,e)=>{const n=document.createElement("button");n.className="seq"+(running===e?" run":""),n.textContent=(running===e?"▶ ":"")+t.name,n.onclick=()=>runSeq(e),$("#seqs").appendChild(n)});const t=$("#seqSel"),e=t.value||0;t.innerHTML="",seqs.forEach((e,n)=>{const a=document.createElement("option");a.value=n,a.textContent=e.name,t.appendChild(a)}),t.value=seqs[e]?e:0}function seqLoad(){const t=seqs[$("#seqSel").value];t&&($("#seqName").value=t.name,$("#seqTxt").value=t.steps)}function seqEditToggle(){const t=$("#seqEd");t.style.display="none"===t.style.display?"block":"none","block"===t.style.display&&seqLoad()}function seqSave(){seqs[$("#seqSel").value]={name:$("#seqName").value||"Sin nombre",steps:$("#seqTxt").value},seqSaveAll(),seqRender()}function seqNew(){seqs.push({name:"Nueva",steps:"cam 1"}),seqSaveAll(),seqRender(),$("#seqSel").value=seqs.length-1,$("#seqEd").style.display="block",seqLoad()}function seqDel(){seqs.length<2||(seqs.splice($("#seqSel").value,1),seqSaveAll(),seqRender(),seqLoad())}for(let f=1;f<=8;f++){const h=document.createElement("button");h.textContent=f,h.onclick=()=>vm("ReplayACamera"+f),$("#repCams").appendChild(h)}let hadSaved=!1;try{hadSaved=!!localStorage.getItem("vmseqs")}catch(y){}if(hadSaved||seqs.push({name:"Repe 10 seg",steps:"marcar 10\nesperar 1\nrepe\nesperar 14\ncam 1"}),TALLY){document.body.classList.add("tally"),$("#tyCam").textContent="Cámara "+TALLY;let b=!1,x="",C=null;const L=(()=>{try{return localStorage.getItem("vmmsgin")||""}catch(t){return""}})();function tyShowMsg(t){const e=$("#tyMsgBox");e.textContent=t,e.style.display="block";try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(t){}clearTimeout(C),C=setTimeout(()=>{e.style.display="none"},8e3)}async function tyLoop(){try{const t=(new DOMParser).parseFromString(await(await fetch("http://"+host+"/api",fetchOpts())).text(),"text/xml"),e=t.querySelector("active")?.textContent,n=t.querySelector("preview")?.textContent,a={};t.querySelectorAll("inputs > input").forEach(t=>a[t.getAttribute("number")]=t.getAttribute("title")||""),$("#tyCam").textContent=a[TALLY]?a[TALLY]:"Cámara "+TALLY,$("#tyDot").classList.add("ok");const o=$("#tyState");let s="#111418",l=!1;if(String(TALLY)===e?(s="#da3633",o.textContent="AL AIRE",o.style.color="#fff",l=!0):String(TALLY)===n?(s="#238636",o.textContent="PREVIEW",o.style.color="#fff"):(o.textContent="EN ESPERA",o.style.color="#5b6470"),document.body.style.background=s,l&&!b)try{navigator.vibrate&&navigator.vibrate(250)}catch(t){}if(b=l,L){const e=[...t.querySelectorAll("inputs > input")].find(t=>t.getAttribute("number")===String(L)),n=e?[...e.querySelectorAll("text")].find(t=>t.getAttribute("name")==="Cam"+TALLY):null,a=n?n.textContent.trim():"";a&&a!==x&&(x=a,tyShowMsg(a))}}catch(t){$("#tyDot").classList.remove("ok"),$("#tyState").textContent="SIN CONEXIÓN",$("#tyState").style.color="#5b6470",document.body.style.background="#111418"}setTimeout(tyLoop,400)}tyLoop()}else{async function loop(){try{await poll()}catch(t){}setTimeout(loop,250)}build(8),seqRender(),tabsRender(),gridRender(),lgRender(),mbind("M1",$("#vM1")),mbind("M2",$("#vM2")),ptzInit(),xLoad(),lockInit(),statusPaint(),tick(),busInit(),mixRender(),rdLoad(),alLoad(),pinStatPaint(),logRender(),titleLibRender(),mediaRender(),msgLoad(),evRefresh(),setInterval(evRefresh,1500),setInterval(()=>{tick(),rdTick(),alertTick()},250),requestAnimationFrame(vuLoop),loop()}</script></body></html>
