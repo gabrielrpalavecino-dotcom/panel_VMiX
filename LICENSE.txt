@@ -1,0 +1,23 @@
+Panel vMix — Krusty Web App Division Madrid 2026
+Copyright (c) 2026 Gabriel Oscar Rodriguez Palavecino. Todos los derechos reservados.
+
+LICENCIA PROPIETARIA — SIN PERMISO DE COPIA NI MODIFICACIÓN
+
+Este software y su código fuente son propiedad de su autor. No se concede
+ninguna licencia de código abierto.
+
+Queda prohibido, sin autorización previa y por escrito del autor:
+  1. Copiar, reproducir o redistribuir el software o su código, total o
+     parcialmente, en cualquier medio.
+  2. Modificar, adaptar, traducir o crear obras derivadas.
+  3. Descompilar, desofuscar, realizar ingeniería inversa o intentar
+     obtener el código fuente a partir de una versión compilada u ofuscada.
+  4. Vender, alquilar, sublicenciar o ceder el software a terceros.
+  5. Retirar o alterar los avisos de copyright y de esta licencia.
+
+El uso permitido es únicamente el acordado por escrito con el autor, para
+la producción y el equipo autorizados. Cualquier otro uso requiere una
+licencia comercial expresa.
+
+EL SOFTWARE SE ENTREGA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO. En ningún
+caso el autor será responsable de daños derivados de su uso.
